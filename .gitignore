@@ -1,0 +1,6 @@
+*.o
+dm_lab03
+test_runner
+asan_test
+vgcore.*
+graphify-out/
