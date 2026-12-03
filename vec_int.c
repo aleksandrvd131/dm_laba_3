@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+// реализация вектора
 vec_int *vec_int_init(int32_t size, int32_t value) {
     if (size < 0) {
         return NULL;

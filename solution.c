@@ -1,11 +1,11 @@
+#include "functions.h"
 #include "solution.h"
 #include "vec_int.h"
-#include "functions.h"
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
 
 // Быстрое решето Эратосфена для нахождения всех простых чисел <= n
 vec_int *Eratosphene(int32_t n) {
@@ -47,7 +47,6 @@ vec_int *Eratosphene(int32_t n) {
 }
 
 // Задание 48: Дзета-функция по определению (ряд Дирихле)
-// Оценка остатка: R_N = sum_{k=N+1}^inf 1/k^s < int_N^inf x^(-s) dx = 1 / ((s - 1) * N^(s - 1))
 // Требуем R_N <= eps ==> N >= (1 / (eps * (s - 1)))^(1 / (s - 1))
 double dzeta_def(double s, double eps) {
     if (s <= 1.0 || eps <= 0.0) {
@@ -59,7 +58,7 @@ double dzeta_def(double s, double eps) {
     double n_terms_dbl = ceil(pow(target, power));
 
     // Защита от переполнения времени выполнения при s очень близком к 1
-    int64_t max_allowed = 50000000; // 50 млн слагаемых
+    int64_t max_allowed = 50000000; // 50 млн слагаемых(наверно можно поменьше, но тем не менее)
     int64_t N = (int64_t)n_terms_dbl;
     if (N < 1) {
         N = 1;
@@ -78,20 +77,19 @@ double dzeta_def(double s, double eps) {
     return res;
 }
 
-// Задание 48: Дзета-функция через произведение Эйлера
-// prod_{p prime} 1 / (1 - p^(-s)) = prod_{p prime} p^s / (p^s - 1)
-// Ошибка усечения произведения по простым p <= M не превосходит хвоста ряда sum_{n=M+1}^inf 1/n^s < 1/((s-1)*M^(s-1))
+// зета-функция через произведение Эйлера
+// prod_{p} 1 / (1 - p^(-s)) = prod_{p} p^s / (p^s - 1)
+// Ошибка усечения произведения по простым p <= M не превосходит хвоста ряда sum_(n=M+1)^iёnf 1/n^s < 1/((s-1)*M^(s-1))
 double dzeta_Euler(double s, vec_int *primes, double eps) {
     if (s <= 1.0 || eps <= 0.0) {
-        return -1.0;
+        return -1.0; // функция расходится или эпсилон слишком маленький
     }
 
     vec_int *local_primes = NULL;
     if (!primes) {
-        // Автоматический расчет необходимой границы для простых чисел
-        double power = 1.0 / (s - 1.0);
-        double target = 1.0 / (eps * (s - 1.0));
-        double bound = ceil(pow(target, power));
+        double power = 1.0 / (s - 1.0);          // степень
+        double target = 1.0 / (eps * (s - 1.0)); // основание
+        double bound = ceil(pow(target, power)); // верхняя шраница м
         if (bound > 10000000.0) {
             bound = 10000000.0; // ограничение для 10^7
         }
@@ -111,7 +109,7 @@ double dzeta_Euler(double s, vec_int *primes, double eps) {
         int32_t p = 0;
         vec_int_get(primes, i, &p);
         double ps = pow((double)p, s);
-        // p^s / (p^s - 1) численно устойчивее, чем 1 / (1 - p^(-s))
+        // p^s / (p^s - 1) меньше погрености, чем через 1 / (1 - p^(-s))
         res *= (ps / (ps - 1.0));
     }
 
@@ -122,8 +120,8 @@ double dzeta_Euler(double s, vec_int *primes, double eps) {
     return res;
 }
 
-// Задание 49: Модифицированное решето для мультипликативной функции f
-// Таблица result[j] будет содержать f(p^k) для всех prime powers j = p^k <= n
+// модифицированное решето для мультипликативной функции
+// таблица result[j] будет содержать f(p^k) для всех j = p^k <= n
 int sieve(uint32_t n, vec_int **result, mult_func_t f) {
     if (!result || !f) {
         return 1;
@@ -150,10 +148,8 @@ int sieve(uint32_t n, vec_int **result, mult_func_t f) {
         vec_int_get(primes, i, &prime);
 
         int32_t k = 1;
-        // Проходим по всем степеням простого числа p^k <= n
+        // Проход по всем степеням простого числа p^k <= n
         for (int64_t j = prime; j <= (int64_t)n; j *= prime) {
-            // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: передаем само простое число prime и показатель k,
-            // чтобы f(prime, k) правильно вычисляла f(p^k)
             int32_t val = f(prime, k);
             vec_int_set(*result, (int32_t)j, val);
             ++k;
@@ -164,8 +160,8 @@ int sieve(uint32_t n, vec_int **result, mult_func_t f) {
     return 0;
 }
 
-// Разложение числа x на взаимно простые степени простых делителей: x = p1^a1 * p2^a2 * ...
-// В вектор result помещаются значения p_i^a_i
+// разложение x на взаимно простые степени простых делителей
+// вектор result получает значения p_i^a_i
 int factorize(int32_t x, vec_int **result) {
     if (!result || x <= 0) {
         return 1;
@@ -206,7 +202,7 @@ int factorize(int32_t x, vec_int **result) {
     return 0;
 }
 
-// Вычисление значения мультипликативной функции f(x) по предрасчитанной таблице решета:
+// вычисление значения мультипликативной функции по таблице
 // f(x) = f(p1^a1) * f(p2^a2) * ...
 int sieve_compute(const vec_int *sieve_table, int32_t x, int32_t *value) {
     if (!sieve_table || !value || x <= 0 || x >= sieve_table->size) {
@@ -244,7 +240,7 @@ int sieve_compute(const vec_int *sieve_table, int32_t x, int32_t *value) {
     return 0;
 }
 
-// Линейное решето (SPF — Smallest Prime Factor) за O(N)
+// Линейное решето за O(N)
 int sieve_spf(uint32_t n, int32_t **min_prime, vec_int **primes) {
     if (!min_prime) {
         return 1;
@@ -285,7 +281,7 @@ int sieve_spf(uint32_t n, int32_t **min_prime, vec_int **primes) {
     return 0;
 }
 
-// Быстрое вычисление значения любой мультипликативной функции f(x) за O(log x) через массив SPF
+// быстрое вычисление значения любой мультипликативной функции за O(log x) через SPF
 int compute_via_spf(const int32_t *min_prime, int32_t x, mult_func_t f, int32_t *value) {
     if (!min_prime || !value || x <= 0) {
         return 1;
