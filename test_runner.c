@@ -10,7 +10,7 @@
 #define PI 3.14159265358979323846
 // я не нашел как в си пи как константу ввести, поэтому такой костыль
 static void test_vector(void) {
-    printf("[testing vec_int...\n");
+    printf("testing vec_int...\n");
     vec_int *v = vec_int_init(0, 0);
     assert(v != NULL);
     assert(vec_int_get_size(v) == 0);
