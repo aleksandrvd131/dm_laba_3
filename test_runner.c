@@ -45,7 +45,7 @@ static void test_zeta(void) {
 
     double z_def2 = dzeta_def(s2, eps4);
     assert(fabs(z_def2 - expected2) <= eps4);
-    printf("  zeta(2) def:   %.10lf (ожидалось: %.10lf, разница: %.2e) -> OK\n", z_def2, expected2, fabs(z_def2 - expected2));
+    printf("zeta(2) def:%.10lf (ожидалось: %.10lf, разница: %.2e) -> OK\n", z_def2, expected2, fabs(z_def2 - expected2));
 
     double z_euler2 = dzeta_Euler(s2, NULL, eps4);
     assert(fabs(z_euler2 - expected2) <= eps4);
@@ -94,39 +94,39 @@ static void test_sieve(void) {
 
     // x = 1
     check_sieve_val(1, 1, 1, 1);
-    printf("  x = 1:  phi=1, mu=1, d=1 -> OK\n");
+    printf("x = 1:  phi=1, mu=1, d=1 -> OK\n");
 
     // x = 2 (простое)
     check_sieve_val(2, 1, -1, 2);
-    printf("  x = 2:  phi=1, mu=-1, d=2 -> OK\n");
+    printf("x = 2:  phi=1, mu=-1, d=2 -> OK\n");
 
     // x = 3 (простое)
     check_sieve_val(3, 2, -1, 2);
-    printf("  x = 3:  phi=2, mu=-1, d=2 -> OK\n");
+    printf("x = 3:  phi=2, mu=-1, d=2 -> OK\n");
 
     // x = 4
     check_sieve_val(4, 2, 0, 3);
-    printf("  x = 4:  phi=2, mu=0, d=3 -> OK (исправлен баг RegMain!)\n");
+    printf("x = 4:phi=2, mu=0, d=3 -> OK (исправлен баг RegMain!)\n");
 
     // x = 6
     check_sieve_val(6, 2, 1, 4);
-    printf("  x = 6:  phi=2, mu=1, d=4 -> OK\n");
+    printf("x = 6:  phi=2, mu=1, d=4 -> OK\n");
 
     // x = 12
     check_sieve_val(12, 4, 0, 6);
-    printf("  x = 12: phi=4, mu=0, d=6 -> OK\n");
+    printf("x = 12: phi=4, mu=0, d=6 -> OK\n");
 
     // x = 30
     check_sieve_val(30, 8, -1, 8);
-    printf("  x = 30: phi=8, mu=-1, d=8 -> OK\n");
+    printf("x = 30: phi=8, mu=-1, d=8 -> OK\n");
 
     // x = 100
     check_sieve_val(100, 40, 0, 9);
-    printf("  x = 100: phi=40, mu=0, d=9 -> OK\n");
+    printf("x = 100: phi=40, mu=0, d=9 -> OK\n");
 
     // x = 10^7
     check_sieve_val(10000000, 4000000, 0, 64);
-    printf("  x = 10000000: phi=4000000, mu=0, d=64 -> OK\n");
+    printf("x = 10000000: phi=4000000, mu=0, d=64 -> OK\n");
 }
 
 static void test_spf_linear(void) {
