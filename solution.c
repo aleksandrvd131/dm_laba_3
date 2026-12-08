@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Быстрое решето Эратосфена для нахождения всех простых чисел <= n
+// быстрое решето Эратосфена для нахождения всех простых чисел <= n
 vec_int *Eratosphene(int32_t n) {
     if (n < 2) {
         return vec_int_init(0, 0);
@@ -29,7 +29,7 @@ vec_int *Eratosphene(int32_t n) {
         }
     }
 
-    // Подсчитаем примерное количество простых чисел (теорема о распределении простых чисел)
+    // теорема о распределении простых чисел
     vec_int *res = vec_int_init(0, 0);
     if (!res) {
         free(is_prime);
@@ -46,8 +46,6 @@ vec_int *Eratosphene(int32_t n) {
     return res;
 }
 
-// Задание 48: Дзета-функция по определению (ряд Дирихле)
-// Требуем R_N <= eps ==> N >= (1 / (eps * (s - 1)))^(1 / (s - 1))
 double dzeta_def(double s, double eps) {
     if (s <= 1.0 || eps <= 0.0) {
         return -1.0;
@@ -58,7 +56,7 @@ double dzeta_def(double s, double eps) {
     double n_terms_dbl = ceil(pow(target, power));
 
     // Защита от переполнения времени выполнения при s очень близком к 1
-    int64_t max_allowed = 50000000; // 50 млн слагаемых(наверно можно поменьше, но тем не менее)
+    int64_t max_allowed = 50000000; // 50 млн слагаемых(наверно можно поменьше, но тем не менее для точности)
     int64_t N = (int64_t)n_terms_dbl;
     if (N < 1) {
         N = 1;
@@ -67,8 +65,8 @@ double dzeta_def(double s, double eps) {
         N = max_allowed;
     }
 
-    // Обратный порядок суммирования (от меньших членов к большим)
-    // минимизирует погрешность машинного округления с плавающей точкой
+    // сумма от меньших к большим
+    // сводит к минимальной погрешности для плавающей
     double res = 0.0;
     for (int64_t k = N; k >= 1; --k) {
         res += 1.0 / pow((double)k, s);
@@ -77,9 +75,6 @@ double dzeta_def(double s, double eps) {
     return res;
 }
 
-// зета-функция через произведение Эйлера
-// prod_{p} 1 / (1 - p^(-s)) = prod_{p} p^s / (p^s - 1)
-// Ошибка усечения произведения по простым p <= M не превосходит хвоста ряда sum_(n=M+1)^iёnf 1/n^s < 1/((s-1)*M^(s-1))
 double dzeta_Euler(double s, vec_int *primes, double eps) {
     if (s <= 1.0 || eps <= 0.0) {
         return -1.0; // функция расходится или эпсилон слишком маленький
@@ -109,7 +104,6 @@ double dzeta_Euler(double s, vec_int *primes, double eps) {
         int32_t p = 0;
         vec_int_get(primes, i, &p);
         double ps = pow((double)p, s);
-        // p^s / (p^s - 1) меньше погрености, чем через 1 / (1 - p^(-s))
         res *= (ps / (ps - 1.0));
     }
 
@@ -120,8 +114,7 @@ double dzeta_Euler(double s, vec_int *primes, double eps) {
     return res;
 }
 
-// модифицированное решето для мультипликативной функции
-// таблица result[j] будет содержать f(p^k) для всех j = p^k <= n
+// решето мультипликативной функции
 int sieve(uint32_t n, vec_int **result, mult_func_t f) {
     if (!result || !f) {
         return 1;
@@ -139,7 +132,6 @@ int sieve(uint32_t n, vec_int **result, mult_func_t f) {
         return 3;
     }
 
-    // Для мультипликативных функций f(1) = 1
     vec_int_set(*result, 1, 1);
 
     int32_t primes_count = vec_int_get_size(primes);
@@ -203,7 +195,6 @@ int factorize(int32_t x, vec_int **result) {
 }
 
 // вычисление значения мультипликативной функции по таблице
-// f(x) = f(p1^a1) * f(p2^a2) * ...
 int sieve_compute(const vec_int *sieve_table, int32_t x, int32_t *value) {
     if (!sieve_table || !value || x <= 0 || x >= sieve_table->size) {
         return 1;
@@ -281,7 +272,7 @@ int sieve_spf(uint32_t n, int32_t **min_prime, vec_int **primes) {
     return 0;
 }
 
-// быстрое вычисление значения любой мультипликативной функции за O(log x) через SPF
+// быстрое вычисление значения любой мультипликативной функции за O(log x)
 int compute_via_spf(const int32_t *min_prime, int32_t x, mult_func_t f, int32_t *value) {
     if (!min_prime || !value || x <= 0) {
         return 1;

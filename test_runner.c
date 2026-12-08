@@ -90,7 +90,7 @@ static void check_sieve_val(int32_t x, int32_t exp_phi, int32_t exp_mu, int32_t 
 }
 
 static void test_sieve(void) {
-    printf("[TEST] Testing Modified Sieve (Task 49)...\n");
+    printf("Testing Modified Sieve (Task 49)\n");
 
     // x = 1
     check_sieve_val(1, 1, 1, 1);
@@ -106,7 +106,7 @@ static void test_sieve(void) {
 
     // x = 4
     check_sieve_val(4, 2, 0, 3);
-    printf("x = 4:phi=2, mu=0, d=3 -> OK (исправлен баг RegMain!)\n");
+    printf("x = 4:phi=2, mu=0, d=3 -> OK\n");
 
     // x = 6
     check_sieve_val(6, 2, 1, 4);
@@ -150,15 +150,15 @@ static void test_spf_linear(void) {
 
     free(min_prime);
     vec_int_destroy(primes);
-    printf("  -> SPF linear sieve OK\n");
+    printf("->SPF linear sieve OK\n");
 }
 
 int main(void) {
-    printf("================ RUNNING ALL TESTS ================\n");
+    printf("running tests\n");
     test_vector();
     test_zeta();
     test_sieve();
     test_spf_linear();
-    printf("================ ALL TESTS PASSED! ================\n");
+    printf("tests complite\n");
     return 0;
 }

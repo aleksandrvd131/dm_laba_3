@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// Печать справки по теоретическим значениям для самопроверки
+// печать справки по теоретическим значениям для самопроверки
 static void print_theoretical_zeta(double s) {
     if (fabs(s - 2.0) < 1e-7) {
         printf("  [Теория: zeta(2) = pi^2 / 6 ~ 1.6449340668482264]\n");
@@ -41,12 +41,11 @@ int main(void) {
             return 1;
         }
 
-        // Вычисление через ряд по определению
+        // ыычисление через ряд по определению
         double val_def = dzeta_def(s, eps);
         printf("\nDzeta(s) to definition: %.16lf\n", val_def);
 
-        // Расчет границы простых чисел для произведения Эйлера
-        // Ошибка хвоста произведения ограничена: R <= 1 / ((s - 1) * M^(s - 1)) <= eps
+        // расчет границы простых чисел для произведения Эйлера
         double power = 1.0 / (s - 1.0);
         double target = 1.0 / (eps * (s - 1.0));
         double bound = ceil(pow(target, power));
@@ -86,8 +85,6 @@ int main(void) {
             return 1;
         }
 
-        // Для вычисления значений для конкретного x таблица решета
-        // строится до x (или до 10^7 при необходимости)
         // Достаточно размера max(x, 2), так как все простые делители меньше чисоа
         int32_t sieve_size = (x < 2) ? 2 : x;
         vec_int *sieve_res = NULL;
@@ -102,7 +99,7 @@ int main(void) {
         vec_int_destroy(sieve_res);
         sieve_res = NULL;
 
-        // Функция Мёбиуса mu(x)
+        // функция Мёбиуса mu(x)
         printf("Moebius(x): ");
         if (sieve((uint32_t)sieve_size, &sieve_res, Moebius) != 0 || sieve_compute(sieve_res, x, &result) != 0) {
             printf("Error!\n");
@@ -112,7 +109,7 @@ int main(void) {
         vec_int_destroy(sieve_res);
         sieve_res = NULL;
 
-        // Число делителей d(x)
+        // число делителей d(x)
         printf("Count of divisors: ");
         if (sieve((uint32_t)sieve_size, &sieve_res, divisors_cnt) != 0 || sieve_compute(sieve_res, x, &result) != 0) {
             printf("Error!\n");
