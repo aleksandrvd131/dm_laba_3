@@ -10,7 +10,7 @@
 #define PI 3.14159265358979323846
 // я не нашел как в си пи как константу ввести, поэтому такой костыль
 static void test_vector(void) {
-    printf("testing vec_int...\n");
+    printf("проверка vec_int...\n");
     vec_int *v = vec_int_init(0, 0);
     assert(v != NULL);
     assert(vec_int_get_size(v) == 0);
@@ -32,133 +32,83 @@ static void test_vector(void) {
     assert(val42 == 999);
 
     assert(vec_int_destroy(v) == 0);
-    printf("  -> vec_int OK\n");
+    printf("  vec_int — ок\n");
 }
 
 static void test_zeta(void) {
-    printf("testing Riemann Zeta function\n");
+    printf("проверка дзета-функции Римана...\n");
 
-    // Тест для s = 2: zeta(2) = pi^2 / 6 с погрешностью
+    // тест для s = 2, zeta(2) = pi^2 / 6 с погрешностью
     double s2 = 2.0;
     double eps4 = 1e-4;
     double expected2 = (PI * PI) / 6.0;
 
     double z_def2 = dzeta_def(s2, eps4);
     assert(fabs(z_def2 - expected2) <= eps4);
-    printf("zeta(2) def:%.10lf (ожидалось: %.10lf, разница: %.2e) -> OK\n", z_def2, expected2, fabs(z_def2 - expected2));
+    printf("  s = 2, по определению %.10lf, ожидалось %.10lf, разница %.2e — ок\n", z_def2, expected2, fabs(z_def2 - expected2));
 
     double z_euler2 = dzeta_Euler(s2, NULL, eps4);
     assert(fabs(z_euler2 - expected2) <= eps4);
-    printf(" zeta(2) euler: %.10lf (ожидалось: %.10lf, разница: %.2e) -> OK\n", z_euler2, expected2, fabs(z_euler2 - expected2));
+    printf("  s = 2, произведение Эйлера %.10lf, ожидалось %.10lf, разница %.2e — ок\n", z_euler2, expected2, fabs(z_euler2 - expected2));
 
-    // Тест для s = 4: zeta(4) = pi^4 / 90
+    // тест для s = 4, zeta(4) = pi^4 / 90
     double s4 = 4.0;
     double eps5 = 1e-5;
     double expected4 = pow(PI, 4.0) / 90.0;
 
     double z_def4 = dzeta_def(s4, eps5);
     assert(fabs(z_def4 - expected4) <= eps5);
-    printf("  zeta(4) def:   %.10lf (ожидалось: %.10lf, разница: %.2e) -> OK\n", z_def4, expected4, fabs(z_def4 - expected4));
+    printf("  s = 4, по определению %.10lf, ожидалось %.10lf, разница %.2e — ок\n", z_def4, expected4, fabs(z_def4 - expected4));
 
     double z_euler4 = dzeta_Euler(s4, NULL, eps5);
     assert(fabs(z_euler4 - expected4) <= eps5);
-    printf("  zeta(4) euler: %.10lf (ожидалось: %.10lf, разница: %.2e) -> OK\n", z_euler4, expected4, fabs(z_euler4 - expected4));
+    printf("  s = 4, произведение Эйлера %.10lf, ожидалось %.10lf, разница %.2e — ок\n", z_euler4, expected4, fabs(z_euler4 - expected4));
+
+    // Проверка на s близком к 1 (не должно быть переполнения N и возврата 1.0)
+    double z_near1_def = dzeta_def(1.05, 1e-4);
+    double z_near1_euler = dzeta_Euler(1.05, NULL, 1e-4);
+    assert(z_near1_def > 10.0);
+    assert(z_near1_euler > 10.0);
+    printf("  s = 1.05, по определению %.4lf, Эйлер %.4lf — ок\n", z_near1_def, z_near1_euler);
 }
 
-static void check_sieve_val(int32_t x, int32_t exp_phi, int32_t exp_mu, int32_t exp_d) {
-    int32_t size = (x < 2) ? 2 : x;
+static void check_spf_val(const int32_t *min_prime, int32_t x, int32_t exp_phi, int32_t exp_mu, int32_t exp_d) {
     int32_t res = 0;
-    vec_int *table = NULL;
-
-    // Euler
-    assert(sieve((uint32_t)size, &table, Euler) == 0);
-    assert(sieve_compute(table, x, &res) == 0);
-    assert(res == exp_phi);
-    vec_int_destroy(table);
-
-    // Moebius
-    assert(sieve((uint32_t)size, &table, Moebius) == 0);
-    assert(sieve_compute(table, x, &res) == 0);
-    assert(res == exp_mu);
-    vec_int_destroy(table);
-
-    // Divisors
-    assert(sieve((uint32_t)size, &table, divisors_cnt) == 0);
-    assert(sieve_compute(table, x, &res) == 0);
-    assert(res == exp_d);
-    vec_int_destroy(table);
-}
-
-static void test_sieve(void) {
-    printf("Testing Modified Sieve (Task 49)\n");
-
-    // x = 1
-    check_sieve_val(1, 1, 1, 1);
-    printf("x = 1:  phi=1, mu=1, d=1 -> OK\n");
-
-    // x = 2 (простое)
-    check_sieve_val(2, 1, -1, 2);
-    printf("x = 2:  phi=1, mu=-1, d=2 -> OK\n");
-
-    // x = 3 (простое)
-    check_sieve_val(3, 2, -1, 2);
-    printf("x = 3:  phi=2, mu=-1, d=2 -> OK\n");
-
-    // x = 4
-    check_sieve_val(4, 2, 0, 3);
-    printf("x = 4:phi=2, mu=0, d=3 -> OK\n");
-
-    // x = 6
-    check_sieve_val(6, 2, 1, 4);
-    printf("x = 6:  phi=2, mu=1, d=4 -> OK\n");
-
-    // x = 12
-    check_sieve_val(12, 4, 0, 6);
-    printf("x = 12: phi=4, mu=0, d=6 -> OK\n");
-
-    // x = 30
-    check_sieve_val(30, 8, -1, 8);
-    printf("x = 30: phi=8, mu=-1, d=8 -> OK\n");
-
-    // x = 100
-    check_sieve_val(100, 40, 0, 9);
-    printf("x = 100: phi=40, mu=0, d=9 -> OK\n");
-
-    // x = 10^7
-    check_sieve_val(10000000, 4000000, 0, 64);
-    printf("x = 10000000: phi=4000000, mu=0, d=64 -> OK\n");
+    assert(compute_via_spf(min_prime, x, Euler, &res) == 0 && res == exp_phi);
+    assert(compute_via_spf(min_prime, x, Moebius, &res) == 0 && res == exp_mu);
+    assert(compute_via_spf(min_prime, x, divisors_cnt, &res) == 0 && res == exp_d);
+    printf("  x = %d, Эйлер = %d, Мёбиус = %d, делителей = %d — ок\n", x, exp_phi, exp_mu, exp_d);
 }
 
 static void test_spf_linear(void) {
-    printf("testing SPF linear sieve for 10^7 elements\n");
+    printf("проверка линейного решета до 10^7...\n");
     int32_t *min_prime = NULL;
     vec_int *primes = NULL;
     assert(sieve_spf(10000000, &min_prime, &primes) == 0);
     assert(min_prime != NULL);
     assert(primes != NULL);
-    printf("generated %d primes up to 10^7 in linear time\n", vec_int_get_size(primes));
+    printf("  найдено %d простых чисел до 10^7\n", vec_int_get_size(primes));
 
-    // Проверим значения
-    int32_t val = 0;
-    assert(compute_via_spf(min_prime, 4, Euler, &val) == 0 && val == 2);
-    assert(compute_via_spf(min_prime, 4, Moebius, &val) == 0 && val == 0);
-    assert(compute_via_spf(min_prime, 4, divisors_cnt, &val) == 0 && val == 3);
-
-    assert(compute_via_spf(min_prime, 10000000, Euler, &val) == 0 && val == 4000000);
-    assert(compute_via_spf(min_prime, 10000000, Moebius, &val) == 0 && val == 0);
-    assert(compute_via_spf(min_prime, 10000000, divisors_cnt, &val) == 0 && val == 64);
+    check_spf_val(min_prime, 1, 1, 1, 1);
+    check_spf_val(min_prime, 2, 1, -1, 2);
+    check_spf_val(min_prime, 3, 2, -1, 2);
+    check_spf_val(min_prime, 4, 2, 0, 3);
+    check_spf_val(min_prime, 6, 2, 1, 4);
+    check_spf_val(min_prime, 12, 4, 0, 6);
+    check_spf_val(min_prime, 30, 8, -1, 8);
+    check_spf_val(min_prime, 100, 40, 0, 9);
+    check_spf_val(min_prime, 10000000, 4000000, 0, 64);
 
     free(min_prime);
     vec_int_destroy(primes);
-    printf("->SPF linear sieve OK\n");
+    printf("  линейное решето — ок\n");
 }
 
 int main(void) {
-    printf("running tests\n");
+    printf("запуск тестов\n");
     test_vector();
     test_zeta();
-    test_sieve();
     test_spf_linear();
-    printf("tests complite\n");
+    printf("все тесты пройдены\n");
     return 0;
 }

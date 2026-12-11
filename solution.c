@@ -55,14 +55,15 @@ double dzeta_def(double s, double eps) {
     double target = 1.0 / (eps * (s - 1.0));
     double n_terms_dbl = ceil(pow(target, power));
 
-    // Защита от переполнения времени выполнения при s очень близком к 1
-    int64_t max_allowed = 50000000; // 50 млн слагаемых(наверно можно поменьше, но тем не менее для точности)
-    int64_t N = (int64_t)n_terms_dbl;
-    if (N < 1) {
-        N = 1;
-    }
-    if (N > max_allowed) {
+    // Защита от переполнения при s очень близком к 1
+    int64_t max_allowed = 50000000;
+    int64_t N;
+    if (!isfinite(n_terms_dbl) || n_terms_dbl > (double)max_allowed) {
         N = max_allowed;
+    } else if (n_terms_dbl < 1.0) {
+        N = 1;
+    } else {
+        N = (int64_t)n_terms_dbl;
     }
 
     // сумма от меньших к большим
@@ -85,7 +86,7 @@ double dzeta_Euler(double s, vec_int *primes, double eps) {
         double power = 1.0 / (s - 1.0);          // степень
         double target = 1.0 / (eps * (s - 1.0)); // основание
         double bound = ceil(pow(target, power)); // верхняя шраница м
-        if (bound > 10000000.0) {
+        if (!isfinite(bound) || bound > 10000000.0) {
             bound = 10000000.0; // ограничение для 10^7
         }
         if (bound < 2.0) {
@@ -112,123 +113,6 @@ double dzeta_Euler(double s, vec_int *primes, double eps) {
     }
 
     return res;
-}
-
-// решето мультипликативной функции
-int sieve(uint32_t n, vec_int **result, mult_func_t f) {
-    if (!result || !f) {
-        return 1;
-    }
-
-    *result = vec_int_init((int32_t)n + 1, 0);
-    if (!*result) {
-        return 2;
-    }
-
-    vec_int *primes = Eratosphene((int32_t)n);
-    if (!primes) {
-        vec_int_destroy(*result);
-        *result = NULL;
-        return 3;
-    }
-
-    vec_int_set(*result, 1, 1);
-
-    int32_t primes_count = vec_int_get_size(primes);
-    for (int32_t i = 0; i < primes_count; ++i) {
-        int32_t prime = 0;
-        vec_int_get(primes, i, &prime);
-
-        int32_t k = 1;
-        // Проход по всем степеням простого числа p^k <= n
-        for (int64_t j = prime; j <= (int64_t)n; j *= prime) {
-            int32_t val = f(prime, k);
-            vec_int_set(*result, (int32_t)j, val);
-            ++k;
-        }
-    }
-
-    vec_int_destroy(primes);
-    return 0;
-}
-
-// разложение x на взаимно простые степени простых делителей
-// вектор result получает значения p_i^a_i
-int factorize(int32_t x, vec_int **result) {
-    if (!result || x <= 0) {
-        return 1;
-    }
-
-    *result = vec_int_init(0, 0);
-    if (!*result) {
-        return 2;
-    }
-
-    if (x == 1) {
-        return 0;
-    }
-
-    for (int64_t i = 2; i * i <= x; ++i) {
-        if (x % (int32_t)i == 0) {
-            int32_t div = 1;
-            while (x % (int32_t)i == 0) {
-                x /= (int32_t)i;
-                div *= (int32_t)i;
-            }
-            if (vec_int_push(*result, div) != 0) {
-                vec_int_destroy(*result);
-                *result = NULL;
-                return 3;
-            }
-        }
-    }
-
-    if (x > 1) {
-        if (vec_int_push(*result, x) != 0) {
-            vec_int_destroy(*result);
-            *result = NULL;
-            return 3;
-        }
-    }
-
-    return 0;
-}
-
-// вычисление значения мультипликативной функции по таблице
-int sieve_compute(const vec_int *sieve_table, int32_t x, int32_t *value) {
-    if (!sieve_table || !value || x <= 0 || x >= sieve_table->size) {
-        return 1;
-    }
-
-    if (x == 1) {
-        *value = 1;
-        return 0;
-    }
-
-    vec_int *divs = NULL;
-    if (factorize(x, &divs) != 0) {
-        return 2;
-    }
-
-    int64_t result = 1;
-    int32_t divs_count = vec_int_get_size(divs);
-    for (int32_t i = 0; i < divs_count; ++i) {
-        int32_t div = 0;
-        if (vec_int_get(divs, i, &div) != 0) {
-            vec_int_destroy(divs);
-            return 3;
-        }
-        int32_t div_value = 0;
-        if (vec_int_get(sieve_table, div, &div_value) != 0) {
-            vec_int_destroy(divs);
-            return 4;
-        }
-        result *= div_value;
-    }
-
-    *value = (int32_t)result;
-    vec_int_destroy(divs);
-    return 0;
 }
 
 // Линейное решето за O(N)
